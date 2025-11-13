@@ -1,0 +1,21 @@
+groups:
+- name: GeneralAlerts
+  rules:
+  - alert: HighCPULoad
+    expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 70
+    for: 1m
+    labels:
+      severity: warning
+    annotations:
+      summary: High CPU usage on Node Exporter target (instance {{ $labels.instance }})
+      description: The CPU load has exceeded 70% for over 1 minute. Current value is {{ $value | humanize }}.
+
+  - alert: AppServiceDown
+    # Checks if our custom UP_STATUS metric is 0 (unhealthy)
+    expr: app_up_status == 0
+    for: 30s
+    labels:
+      severity: critical
+    annotations:
+      summary: Demo Application is Down/Unhealthy
+      description: The 'app_up_status' metric is reporting 0, indicating the application is manually marked as unhealthy.

@@ -1,0 +1,84 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "gnetId": null,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": "Prometheus",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "100 - (avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100)",
+          "legendFormat": "Host CPU (%)",
+          "refId": "A"
+        }
+      ],
+      "title": "1. Host CPU Load (Node Exporter)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
+      "targets": [
+        {
+          "expr": "process_resident_memory_bytes{job=\"demo-app\"}",
+          "legendFormat": "App Memory (Bytes)",
+          "refId": "A"
+        }
+      ],
+      "title": "2. Node.js App Memory Usage (RSS)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
+      "targets": [
+        {
+          "expr": "rate(http_request_duration_seconds_sum[5m]) / rate(http_request_duration_seconds_count[5m])",
+          "legendFormat": "Average Response Time (s)",
+          "refId": "A"
+        }
+      ],
+      "title": "3. Avg HTTP Response Time",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "expr": "app_up_status",
+          "legendFormat": "App Up Status",
+          "refId": "A"
+        }
+      ],
+      "title": "4. Application Status Gauge (1=Up, 0=Down)",
+      "type": "stat"
+    },
+    {
+      "datasource": "Prometheus",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        {
+          "expr": "health_check_failures_total",
+          "legendFormat": "Failure Count",
+          "refId": "A"
+        }
+      ],
+      "title": "5. Health Check Failures Total",
+      "type": "stat"
+    }
+  ],
+  "schemaVersion": 37,
+  "style": "dark",
+  "tags": [ "demo", "observability" ],
+  "templating": { "list": [] },
+  "time": { "from": "now-30m", "to": "now" },
+  "timepicker": {},
+  "title": "Local Node.js Observability Stack",
+  "uid": "local-node-obs-stack",
+  "version": 1
+}

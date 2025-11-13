@@ -1,0 +1,10 @@
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    type: prometheus
+    url: http://prometheus:9090 # Use the service name defined in docker-compose
+    isDefault: true
+    access: proxy
+    orgId: 1
+    version: 1
+    editable: true

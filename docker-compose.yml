@@ -1,0 +1,75 @@
+version: '3.7'
+
+services:
+  # 1. The Monitored Web Application (Node.js)
+  app:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000" # Main app port
+      - "8000:8000" # Metrics port for Prometheus to scrape
+    volumes:
+      - ./app:/usr/src/app
+      - /usr/src/app/node_modules # Ignore node_modules for volume bind
+    networks:
+      - monitor-net
+
+  # 2. Host Metrics Collector
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: node-exporter
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --collector.filesystem.ignored-mount-points=^/(sys|proc|dev|host|etc)($$|/)
+    ports:
+      - "9100:9100"
+    restart: unless-stopped
+    networks:
+      - monitor-net
+
+  # 3. Metrics Server and Alert Manager
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./prometheus/alert.rules.yml:/etc/prometheus/alert.rules.yml
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+    restart: unless-stopped
+    depends_on:
+      - app
+      - node-exporter
+    networks:
+      - monitor-net
+
+  # 4. Visualization and Dashboard
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      # Provisioning for Data Source (Prometheus) and Dashboard
+      - ./grafana/dashboard.json:/var/lib/grafana/dashboards/basic-dashboard.json
+      - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources # Needed for automated provisioning
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    restart: unless-stopped
+    networks:
+      - monitor-net
+
+# Define the network for inter-container communication
+networks:
+  monitor-net:
+    driver: bridge
